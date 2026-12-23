@@ -371,18 +371,21 @@
     $("btn-campaign").textContent = L.campaign;
     $("btn-daily").textContent = L.daily;
     $("btn-endless").textContent = L.endless;
-    $("btn-howto").textContent = L.howto;
     $("btn-settings").textContent = L.settings;
     $("howto-title").textContent = L.howto;
+    $("menu-howto-title").textContent = L.howto;
     $("btn-close-howto").textContent = L.close;
-    const howtoBody = $("howto-body");
-    howtoBody.innerHTML = "";
-    L.howtoSteps.forEach((step) => {
-      const box = document.createElement("div");
-      box.className = "howto-step";
-      box.innerHTML = `<h3>${step.title}</h3><p>${formatClueHtml(step.body)}</p>`;
-      howtoBody.appendChild(box);
-    });
+    const renderHowtoSteps = (container) => {
+      container.innerHTML = "";
+      L.howtoSteps.forEach((step) => {
+        const box = document.createElement("div");
+        box.className = "howto-step";
+        box.innerHTML = `<h3>${step.title}</h3><p>${formatClueHtml(step.body)}</p>`;
+        container.appendChild(box);
+      });
+    };
+    renderHowtoSteps($("howto-body"));
+    renderHowtoSteps($("menu-howto-body"));
     const solvedN = Object.keys(save.solved).length;
     $("menu-stats").textContent = DATA ? L.solvedCount(solvedN, DATA.cases.length) : "";
     $("chapters-title").textContent = L.chaptersTitle;
@@ -789,10 +792,6 @@
     $("btn-endless").onclick = () => {
       const rnd = Math.floor(Math.random() * DATA.cases.length);
       startCase(rnd, "endless");
-    };
-    $("btn-howto").onclick = () => {
-      applyTranslations();
-      $("modal-howto").classList.remove("hidden");
     };
     $("btn-game-howto").onclick = () => {
       applyTranslations();
