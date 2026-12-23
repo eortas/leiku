@@ -207,7 +207,7 @@ window.LeikuBoardCanvas = (() => {
     render(now = performance.now()) {
       const state = this.opts.getState();
       if (!state || !state.currentCase) return;
-      const { currentCase: c, gridState, data, lang, objSprites } = state;
+      const { currentCase: c, gridState, data, lang, objSprites, themeIdx = 0 } = state;
       const n = c.n;
       const ctx = this.ctx;
       const size = this.cssSize;
@@ -238,8 +238,11 @@ window.LeikuBoardCanvas = (() => {
           const y = pad + r * cellSz;
           const roomIdx = Number(c.rooms[idx]);
           const gRoomId = c.roomIds[roomIdx] || 0;
-          const floorIdx = (gRoomId + c.chapter) % 10;
-          const fImg = getImg(`./assets/img/floors/f_${floorIdx}.webp`);
+          const floorSrc =
+            themeIdx >= 5
+              ? `./assets/img/themes/tf${themeIdx - 5}_${roomIdx % 7}_0.webp`
+              : `./assets/img/floors/f_${(gRoomId + c.chapter) % 10}.webp`;
+          const fImg = getImg(floorSrc);
 
           if (fImg.complete && fImg.naturalWidth > 0) {
             ctx.drawImage(fImg, x, y, cellSz + 0.5, cellSz + 0.5);

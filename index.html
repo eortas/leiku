@@ -43,8 +43,16 @@
           <button id="btn-continue" class="btn-primary big"></button>
           <button id="btn-campaign" class="btn-secondary"></button>
           <div class="menu-row">
+            <button id="btn-rush" class="btn-secondary"></button>
             <button id="btn-daily" class="btn-secondary"></button>
+          </div>
+          <div class="menu-row">
             <button id="btn-endless" class="btn-secondary"></button>
+            <button id="btn-interrogation" class="btn-secondary"></button>
+          </div>
+          <div class="menu-row">
+            <button id="btn-twoplayers" class="btn-secondary"></button>
+            <button id="btn-customize" class="btn-secondary"></button>
           </div>
           <button id="btn-settings" class="btn-ghost"></button>
         </nav>
@@ -68,6 +76,51 @@
       <div id="chapter-tabs" class="chapter-tabs"></div>
       <div id="chapter-banner" class="chapter-banner"></div>
       <div id="cases-grid" class="cases-grid"></div>
+    </section>
+
+    <section id="screen-calendar" class="screen">
+      <header class="topbar">
+        <button id="btn-back-cal" class="btn-icon">←</button>
+        <h2 id="cal-title"></h2>
+        <span id="cal-streak" class="badge"></span>
+      </header>
+      <div class="cal-wrap">
+        <div id="cal-month-label" class="cal-month-label"></div>
+        <div id="cal-weekdays" class="cal-grid cal-weekdays"></div>
+        <div id="cal-days" class="cal-grid"></div>
+      </div>
+    </section>
+
+    <section id="screen-customize" class="screen">
+      <header class="topbar">
+        <button id="btn-back-cust" class="btn-icon">←</button>
+        <h2 id="cust-title"></h2>
+        <span id="cust-level-badge" class="badge"></span>
+      </header>
+      <div class="cust-wrap">
+        <div class="panel xp-panel">
+          <div class="panel-header">
+            <span id="cust-rank"></span>
+            <span id="cust-xp-text" class="muted-small"></span>
+          </div>
+          <div class="xp-bar"><div id="cust-xp-fill" class="xp-fill"></div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><span id="cust-music-title"></span></div>
+          <div class="seg-group" id="cust-music-group">
+            <button class="seg-btn" data-music="0">Synthwave</button>
+            <button class="seg-btn" data-music="1">Piano</button>
+            <button class="seg-btn" data-music="2">Acoustic</button>
+            <button class="seg-btn" data-music="3">Rock</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><span id="cust-themes-title"></span></div>
+          <div id="themes-grid" class="themes-grid"></div>
+        </div>
+      </div>
     </section>
 
     <section id="screen-game" class="screen">
@@ -114,6 +167,11 @@
               <span id="lbl-clues"></span>
               <span id="lbl-tap-cross" class="muted-small"></span>
             </div>
+            <div id="two-player-bar" class="two-player-bar hidden">
+              <button id="btn-p1" class="seg-btn active">P1</button>
+              <button id="btn-p2" class="seg-btn">P2</button>
+            </div>
+            <div id="interrogation-bar" class="interrogation-bar hidden"></div>
             <div id="clues-list" class="clues-list"></div>
           </div>
         </aside>
@@ -155,6 +213,13 @@
           </div>
         </div>
         <div class="setting-row">
+          <label id="lbl-set-music"></label>
+          <div class="seg-group" id="set-music-group">
+            <button class="seg-btn" data-music-on="1">ON</button>
+            <button class="seg-btn" data-music-on="0">OFF</button>
+          </div>
+        </div>
+        <div class="setting-row">
           <label id="lbl-set-sound"></label>
           <div class="seg-group" id="set-sound-group">
             <button class="seg-btn" data-sound="1" id="sound-on">ON</button>
@@ -176,9 +241,42 @@
       </div>
     </div>
 
+    <div id="modal-endless" class="modal hidden">
+      <div class="modal-card glass">
+        <h2 id="endless-modal-title"></h2>
+        <div class="setting-row">
+          <label id="lbl-endless-size"></label>
+          <div class="seg-group" id="endless-size-group">
+            <button class="seg-btn active" data-size="4">4×4</button>
+            <button class="seg-btn" data-size="5">5×5</button>
+            <button class="seg-btn" data-size="6">6×6</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label class="check-row">
+            <input type="checkbox" id="chk-hardcore" />
+            <span id="lbl-hardcore"></span>
+          </label>
+        </div>
+        <button id="btn-start-endless" class="btn-primary"></button>
+        <button id="btn-close-endless" class="btn-ghost"></button>
+      </div>
+    </div>
+
+    <div id="modal-rush-paper" class="modal hidden">
+      <div class="modal-card newspaper-card">
+        <div class="paper-masthead">LEIKU EXPRESS</div>
+        <h2 id="paper-headline" class="paper-headline"></h2>
+        <div id="paper-stats" class="paper-stats"></div>
+        <div id="paper-grid" class="paper-grid"></div>
+        <button id="btn-close-paper" class="btn-primary"></button>
+      </div>
+    </div>
+
     <div id="toast" class="toast hidden"></div>
   </div>
   <script src="./audio.js"></script>
+  <script src="./generator.js"></script>
   <script src="./boardCanvas.js"></script>
   <script src="./app.js"></script>
 </body>
