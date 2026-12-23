@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Leiku" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/img/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/img/icon-192.png" />
+  <title>Leiku</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <section id="screen-lang" class="screen active">
+      <div class="bg-cover"></div>
+      <div class="bg-vignette"></div>
+      <div class="lang-box glass">
+        <div class="brand-logo"><span class="brand-lei">Lei</span><span class="brand-ku">ku</span></div>
+        <h2 id="lang-picker-title" class="lang-title">Choisis ta langue</h2>
+        <div class="lang-grid" id="lang-grid">
+          <button class="lang-btn" data-lang="en">English</button>
+          <button class="lang-btn" data-lang="es">Castellano</button>
+          <button class="lang-btn selected" data-lang="fr">Français</button>
+          <button class="lang-btn" data-lang="eu">Euskara</button>
+        </div>
+        <button id="btn-lang-confirm" class="btn-primary">OK</button>
+      </div>
+    </section>
+
+    <section id="screen-menu" class="screen">
+      <div class="bg-cover"></div>
+      <div class="bg-vignette"></div>
+      <div class="menu-container">
+        <header class="menu-header">
+          <div class="brand-logo large"><span class="brand-lei">Lei</span><span class="brand-ku">ku</span></div>
+          <p id="menu-subtitle" class="subtitle"></p>
+        </header>
+        <nav class="menu-actions">
+          <button id="btn-continue" class="btn-primary big"></button>
+          <button id="btn-campaign" class="btn-secondary"></button>
+          <div class="menu-row">
+            <button id="btn-daily" class="btn-secondary"></button>
+            <button id="btn-endless" class="btn-secondary"></button>
+          </div>
+          <button id="btn-settings" class="btn-ghost"></button>
+        </nav>
+        <footer class="menu-footer">
+          <span id="menu-stats"></span>
+          <span>© 2026 Leiku</span>
+        </footer>
+      </div>
+    </section>
+
+    <section id="screen-chapters" class="screen">
+      <header class="topbar">
+        <button id="btn-back-menu" class="btn-icon">←</button>
+        <h2 id="chapters-title"></h2>
+        <span id="chapters-progress" class="badge"></span>
+      </header>
+      <div id="chapter-tabs" class="chapter-tabs"></div>
+      <div id="cases-grid" class="cases-grid"></div>
+    </section>
+
+    <section id="screen-game" class="screen">
+      <header class="topbar game-topbar">
+        <button id="btn-back-cases" class="btn-icon">←</button>
+        <div class="game-title-wrap">
+          <span id="game-case-title" class="game-case-title"></span>
+          <span id="game-meta" class="game-meta"></span>
+        </div>
+        <div class="topbar-right">
+          <span id="game-lives" class="lives"></span>
+          <span id="game-timer" class="timer">00:00</span>
+        </div>
+      </header>
+
+      <main class="game-layout">
+        <section class="board-pane">
+          <div id="board-wrap" class="board-wrap">
+            <div id="board" class="board"></div>
+          </div>
+          <div class="tool-bar">
+            <button id="tool-place" class="tool-btn active"></button>
+            <button id="tool-x" class="tool-btn"></button>
+            <button id="tool-note" class="tool-btn"></button>
+            <button id="btn-undo" class="tool-btn"></button>
+            <button id="btn-hint" class="tool-btn accent"></button>
+            <button id="btn-check" class="tool-btn success"></button>
+          </div>
+        </section>
+
+        <aside class="side-pane">
+          <div class="panel">
+            <div class="panel-header">
+              <span id="lbl-suspects"></span>
+              <span id="lbl-victim-rule" class="victim-hint"></span>
+            </div>
+            <div id="suspects-bar" class="suspects-bar"></div>
+          </div>
+
+          <div class="panel clues-panel">
+            <div class="panel-header">
+              <span id="lbl-clues"></span>
+              <span id="lbl-tap-cross" class="muted-small"></span>
+            </div>
+            <div id="clues-list" class="clues-list"></div>
+          </div>
+        </aside>
+      </main>
+    </section>
+
+    <div id="modal-victory" class="modal hidden">
+      <div class="modal-card glass victory-card">
+        <div id="victory-badge" class="culprit-badge"></div>
+        <img id="victory-portrait" class="victory-portrait" alt="" />
+        <h2 id="victory-name"></h2>
+        <p id="victory-quote" class="victory-quote"></p>
+        <p id="victory-summary" class="victory-summary"></p>
+        <div class="modal-actions">
+          <button id="btn-next-case" class="btn-primary"></button>
+          <button id="btn-victory-menu" class="btn-secondary"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-settings" class="modal hidden">
+      <div class="modal-card glass">
+        <h2 id="settings-title"></h2>
+        <div class="setting-row">
+          <label id="lbl-set-lang"></label>
+          <div class="seg-group" id="set-lang-group">
+            <button class="seg-btn" data-lang="en">EN</button>
+            <button class="seg-btn" data-lang="es">ES</button>
+            <button class="seg-btn" data-lang="fr">FR</button>
+            <button class="seg-btn" data-lang="eu">EU</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label id="lbl-set-diff"></label>
+          <div class="seg-group" id="set-diff-group">
+            <button class="seg-btn" data-diff="0" id="diff-0"></button>
+            <button class="seg-btn" data-diff="1" id="diff-1"></button>
+            <button class="seg-btn" data-diff="2" id="diff-2"></button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <button id="btn-reset-progress" class="btn-danger"></button>
+        </div>
+        <button id="btn-close-settings" class="btn-primary"></button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
