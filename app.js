@@ -55,6 +55,7 @@
       settingsTitle: "Paramètres",
       language: "Langue",
       difficulty: "Difficulté",
+      sound: "Son",
       diffs: ["Recrue", "Détective", "Inspecteur"],
       resetProgress: "Effacer toute la progression",
       resetConfirm: "Effacer toute la progression ?",
@@ -120,6 +121,7 @@
       settingsTitle: "Ajustes",
       language: "Idioma",
       difficulty: "Dificultad",
+      sound: "Sonido",
       diffs: ["Recluta", "Detective", "Inspector"],
       resetProgress: "Borrar todo el progreso",
       resetConfirm: "¿Borrar todo el progreso?",
@@ -185,6 +187,7 @@
       settingsTitle: "Settings",
       language: "Language",
       difficulty: "Difficulty",
+      sound: "Sound",
       diffs: ["Rookie", "Detective", "Inspector"],
       resetProgress: "Erase all progress",
       resetConfirm: "Erase all progress?",
@@ -250,6 +253,7 @@
       settingsTitle: "Ezarpenak",
       language: "Hizkuntza",
       difficulty: "Zailtasuna",
+      sound: "Soinua",
       diffs: ["Errekluta", "Detektibea", "Inspektorea"],
       resetProgress: "Ezabatu aurrerapen guztia",
       resetConfirm: "Aurrerapen guztia ezabatu?",
@@ -293,9 +297,11 @@
     lang: "fr",
     langChosen: false,
     diff: 1,
+    sound: true,
     solved: {},
     lastCaseId: 0
   };
+  let boardCanvas = null;
 
   // Estado de la partida activa
   let currentCase = null;
@@ -405,6 +411,7 @@
     $("settings-title").textContent = L.settingsTitle;
     $("lbl-set-lang").textContent = L.language;
     $("lbl-set-diff").textContent = L.difficulty;
+    $("lbl-set-sound").textContent = L.sound;
     $("diff-0").textContent = L.diffs[0];
     $("diff-1").textContent = L.diffs[1];
     $("diff-2").textContent = L.diffs[2];
@@ -417,6 +424,10 @@
     document.querySelectorAll("#set-diff-group .seg-btn").forEach((b) => {
       b.classList.toggle("active", Number(b.dataset.diff) === save.diff);
     });
+    document.querySelectorAll("#set-sound-group .seg-btn").forEach((b) => {
+      b.classList.toggle("active", (b.dataset.sound === "1") === Boolean(save.sound));
+    });
+    if (window.LeikuAudio) window.LeikuAudio.setEnabled(save.sound);
   }
 
   function renderChapters() {
@@ -435,6 +446,11 @@
       };
       tabs.appendChild(btn);
     });
+
+    // Actualizamos el banner ilustrado del capítulo activo
+    const banner = $("chapter-banner");
+    banner.style.backgroundImage = `url("./assets/img/chapters/ch_${selectedChapter}.webp")`;
+    banner.innerHTML = `<span>${L.chapters[selectedChapter] || ""}</span>`;
 
     const grid = $("cases-grid");
     grid.innerHTML = "";
@@ -471,10 +487,14 @@
 
     updateToolButtons();
     renderGameHeader();
+    showScreen("screen-game");
+    if (boardCanvas) {
+      boardCanvas.resetView();
+      boardCanvas.resize();
+    }
     renderBoard();
     renderSuspects();
     renderClues();
-    showScreen("screen-game");
   }
 
   function renderGameHeader() {
@@ -498,84 +518,8 @@
   }
 
   function renderBoard() {
-    const c = currentCase;
-    const n = c.n;
-    const board = $("board");
-    board.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
-    board.style.gridTemplateRows = `repeat(${n}, 1fr)`;
-    board.innerHTML = "";
-
-    const labeledRooms = new Set();
-    for (let r = 0; r < n; r++) {
-      for (let col = 0; col < n; col++) {
-        const idx = r * n + col;
-        const roomIdx = Number(c.rooms[idx]);
-        const cell = document.createElement("div");
-        const isLit = c.lit[idx] === "1";
-        cell.className = `cell ${isLit ? "lit" : "dark"}`;
-        cell.style.backgroundColor = ROOM_COLORS[roomIdx % ROOM_COLORS.length];
-
-        // Paredes entre salas distintas
-        if (r > 0 && c.rooms[(r - 1) * n + col] !== c.rooms[idx]) cell.classList.add("wall-t");
-        if (r < n - 1 && c.rooms[(r + 1) * n + col] !== c.rooms[idx]) cell.classList.add("wall-b");
-        if (col > 0 && c.rooms[r * n + (col - 1)] !== c.rooms[idx]) cell.classList.add("wall-l");
-        if (col < n - 1 && c.rooms[r * n + (col + 1)] !== c.rooms[idx]) cell.classList.add("wall-r");
-
-        // Nombre de sala en su primera casilla superior izquierda
-        if (!labeledRooms.has(roomIdx)) {
-          labeledRooms.add(roomIdx);
-          const gRoomId = c.roomIds[roomIdx];
-          const rObj = DATA.rooms[gRoomId];
-          if (rObj) {
-            const lbl = document.createElement("span");
-            lbl.className = "cell-room-label";
-            lbl.textContent = rObj.names[save.lang] || rObj.names.en;
-            cell.appendChild(lbl);
-          }
-        }
-
-        // Sprite de mueble/objeto si existe
-        const objCh = c.objs[idx];
-        if (objCh && objCh !== "." && OBJ_SPRITES[objCh]) {
-          const oImg = document.createElement("img");
-          oImg.className = "cell-obj";
-          oImg.src = `./assets/img/objects/${OBJ_SPRITES[objCh]}`;
-          oImg.alt = "";
-          cell.appendChild(oImg);
-        }
-
-        // Estado del jugador (sospechoso colocado, X o notas)
-        const st = gridState[idx];
-        if (st.suspect !== null) {
-          const sId = c.suspects[st.suspect];
-          const sObj = DATA.suspects[sId];
-          const sImg = document.createElement("img");
-          sImg.className = "cell-suspect" + (st.suspect === c.victimIdx ? " victim" : "");
-          sImg.src = `./assets/img/portraits/p_${sObj.key}.png`;
-          sImg.alt = sObj.names[save.lang];
-          cell.appendChild(sImg);
-        } else if (st.x) {
-          const xEl = document.createElement("span");
-          xEl.className = "cell-x";
-          xEl.textContent = "✕";
-          cell.appendChild(xEl);
-        } else if (st.notes.size > 0) {
-          const wrap = document.createElement("div");
-          wrap.className = "cell-notes";
-          st.notes.forEach((si) => {
-            const sObj = DATA.suspects[c.suspects[si]];
-            const dot = document.createElement("img");
-            dot.className = "cell-note-dot";
-            dot.src = `./assets/img/portraits/p_${sObj.key}.png`;
-            wrap.appendChild(dot);
-          });
-          cell.appendChild(wrap);
-        }
-
-        cell.dataset.idx = idx;
-        cell.onclick = () => onCellTap(idx, cell);
-        board.appendChild(cell);
-      }
+    if (boardCanvas) {
+      boardCanvas.scheduleRender();
     }
   }
 
@@ -600,6 +544,7 @@
       chip.onclick = () => {
         selectedSuspect = idx;
         tool = "place";
+        if (window.LeikuAudio) window.LeikuAudio.playSelect();
         updateToolButtons();
         renderSuspects();
       };
@@ -631,7 +576,19 @@
     if (history.length > 40) history.shift();
   }
 
-  function onCellTap(idx, cellEl) {
+  function onCellLongPress(idx) {
+    // Pulsación larga: alterna nota del sospechoso seleccionado (como en Android/Switch)
+    const st = gridState[idx];
+    if (st.suspect !== null) return;
+    pushHistory();
+    st.x = false;
+    if (st.notes.has(selectedSuspect)) st.notes.delete(selectedSuspect);
+    else st.notes.add(selectedSuspect);
+    if (window.LeikuAudio) window.LeikuAudio.playNote();
+    renderBoard();
+  }
+
+  function onCellTap(idx) {
     const c = currentCase;
     const n = c.n;
     const r = Math.floor(idx / n);
@@ -644,23 +601,26 @@
       if (st.suspect !== null) st.suspect = null;
       else st.x = !st.x;
       st.notes.clear();
+      if (window.LeikuAudio) window.LeikuAudio.playMarkX();
     } else if (tool === "note") {
       if (st.suspect === null) {
         st.x = false;
         if (st.notes.has(selectedSuspect)) st.notes.delete(selectedSuspect);
         else st.notes.add(selectedSuspect);
+        if (window.LeikuAudio) window.LeikuAudio.playNote();
       }
     } else {
       // Modo colocar sospechoso
       if (st.suspect === selectedSuspect) {
         st.suspect = null;
+        if (window.LeikuAudio) window.LeikuAudio.playMarkX();
       } else {
         // En Recluta (0) o Inspector (2), comprobamos inmediatamente si el movimiento es erróneo
         const isCorrect = c.solR[selectedSuspect] === r && c.solC[selectedSuspect] === col;
         if (!isCorrect && (save.diff === 0 || save.diff === 2)) {
           history.pop();
-          cellEl.classList.add("wrong-flash");
-          setTimeout(() => cellEl.classList.remove("wrong-flash"), 500);
+          if (boardCanvas) boardCanvas.flashWrong(idx);
+          if (window.LeikuAudio) window.LeikuAudio.playError();
           toast(t().wrongTile);
           if (save.diff === 2) {
             lives -= 1;
@@ -679,6 +639,7 @@
         st.suspect = selectedSuspect;
         st.x = false;
         st.notes.clear();
+        if (window.LeikuAudio) window.LeikuAudio.playPlace();
         // Seleccionamos automáticamente el siguiente sospechoso aún sin colocar
         const placed = new Set(gridState.filter((g) => g.suspect !== null).map((g) => g.suspect));
         for (let k = 0; k < n; k++) {
@@ -724,10 +685,11 @@
     persistSave();
 
     const culpritSuspect = DATA.suspects[currentCase.suspects[currentCase.culpritIdx]];
-    $("victory-portrait").src = `./assets/img/portraits/p_${culpritSuspect.key}.png`;
+    $("victory-portrait").src = `./assets/img/noir/pn_${culpritSuspect.key}.webp`;
     $("victory-name").textContent = culpritSuspect.names[save.lang];
     $("victory-quote").textContent = culpritSuspect.quotes[save.lang] || "";
     $("victory-summary").textContent = t().solvedIn(elapsed);
+    if (window.LeikuAudio) window.LeikuAudio.playVictory();
     $("modal-victory").classList.remove("hidden");
   }
 
@@ -751,11 +713,8 @@
     selectedSuspect = targetK;
     renderSuspects();
     const targetIdx = c.solR[targetK] * n + c.solC[targetK];
-    const cellEl = $("board").querySelector(`[data-idx="${targetIdx}"]`);
-    if (cellEl) {
-      cellEl.classList.add("hint-flash");
-      setTimeout(() => cellEl.classList.remove("hint-flash"), 1600);
-    }
+    if (boardCanvas) boardCanvas.flashHint(targetIdx);
+    if (window.LeikuAudio) window.LeikuAudio.playHint();
     const name = DATA.suspects[c.suspects[targetK]].names[save.lang];
     toast(t().hintShown(name));
   }
@@ -831,6 +790,9 @@
     };
     $("btn-hint").onclick = giveHint;
     $("btn-check").onclick = () => checkAutoWin(true);
+    $("btn-zoom-reset").onclick = () => {
+      if (boardCanvas) boardCanvas.resetView();
+    };
 
     // Modal victoria
     $("btn-next-case").onclick = () => {
@@ -859,6 +821,17 @@
         applyTranslations();
       };
     });
+    document.querySelectorAll("#set-sound-group .seg-btn").forEach((btn) => {
+      btn.onclick = () => {
+        save.sound = btn.dataset.sound === "1";
+        persistSave();
+        applyTranslations();
+      };
+    });
+    // Desbloqueamos AudioContext en el primer toque (requisito Safari iOS)
+    document.addEventListener("pointerdown", () => {
+      if (window.LeikuAudio) window.LeikuAudio.unlock();
+    }, { once: true });
     $("btn-reset-progress").onclick = () => {
       if (window.confirm(t().resetConfirm)) {
         save.solved = {};
@@ -875,6 +848,18 @@
     loadSave();
     bindEvents();
     applyTranslations();
+
+    boardCanvas = new window.LeikuBoardCanvas.BoardCanvas($("board-canvas"), {
+      getState: () => ({
+        currentCase,
+        gridState,
+        data: DATA,
+        lang: save.lang,
+        objSprites: OBJ_SPRITES
+      }),
+      onTileTap: (idx) => onCellTap(idx),
+      onTileLongPress: (idx) => onCellLongPress(idx)
+    });
 
     const resp = await fetch("./data/leiku_data.json");
     DATA = await resp.json();

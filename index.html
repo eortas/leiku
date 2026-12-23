@@ -32,7 +32,7 @@
     </section>
 
     <section id="screen-menu" class="screen">
-      <div class="bg-cover"></div>
+      <div class="bg-cover menu-bg"></div>
       <div class="bg-vignette"></div>
       <div class="menu-container">
         <header class="menu-header">
@@ -66,6 +66,7 @@
         <span id="chapters-progress" class="badge"></span>
       </header>
       <div id="chapter-tabs" class="chapter-tabs"></div>
+      <div id="chapter-banner" class="chapter-banner"></div>
       <div id="cases-grid" class="cases-grid"></div>
     </section>
 
@@ -86,7 +87,7 @@
       <main class="game-layout">
         <section class="board-pane">
           <div id="board-wrap" class="board-wrap">
-            <div id="board" class="board"></div>
+            <canvas id="board-canvas"></canvas>
           </div>
           <div class="tool-bar">
             <button id="tool-place" class="tool-btn active"></button>
@@ -95,6 +96,7 @@
             <button id="btn-undo" class="tool-btn"></button>
             <button id="btn-hint" class="tool-btn accent"></button>
             <button id="btn-check" class="tool-btn success"></button>
+            <button id="btn-zoom-reset" class="tool-btn">1:1</button>
           </div>
         </section>
 
@@ -153,6 +155,13 @@
           </div>
         </div>
         <div class="setting-row">
+          <label id="lbl-set-sound"></label>
+          <div class="seg-group" id="set-sound-group">
+            <button class="seg-btn" data-sound="1" id="sound-on">ON</button>
+            <button class="seg-btn" data-sound="0" id="sound-off">OFF</button>
+          </div>
+        </div>
+        <div class="setting-row">
           <button id="btn-reset-progress" class="btn-danger"></button>
         </div>
         <button id="btn-close-settings" class="btn-primary"></button>
@@ -169,6 +178,8 @@
 
     <div id="toast" class="toast hidden"></div>
   </div>
+  <script src="./audio.js"></script>
+  <script src="./boardCanvas.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

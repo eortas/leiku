@@ -1,12 +1,15 @@
-const CACHE_NAME = "leiku-pwa-v3";
+const CACHE_NAME = "leiku-pwa-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./style.css",
+  "./audio.js",
+  "./boardCanvas.js",
   "./app.js",
   "./manifest.webmanifest",
   "./data/leiku_data.json",
   "./assets/img/bg_title.jpg",
+  "./assets/img/ui/bg_menu.webp",
   "./assets/img/icon-180.png",
   "./assets/img/icon-192.png",
   "./assets/img/icon-512.png"
