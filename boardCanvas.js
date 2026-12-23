@@ -3,6 +3,14 @@ window.LeikuBoardCanvas = (() => {
   const imgCache = new Map();
   let onAssetLoaded = null;
 
+  // Salas exteriores (para distinguir visualmente exterior vs interior en las etiquetas)
+  const OUTDOOR_ROOM_IDS = new Set([
+    2, 6, 16, 19, 25, 29, 35, 39, 41, 42, 43, 44, 46, 48, 49, 50, 57, 69, 75, 78, 83, 88
+  ]);
+
+  // Objetos emisores de luz (iluminan un radio 3x3 dentro de la misma sala)
+  const LIGHT_OBJS = new Set(["L", "M", "_"]);
+
   const ROOM_TINTS = [
     "rgba(54, 130, 255, 0.16)",
     "rgba(168, 85, 247, 0.18)",
@@ -229,7 +237,29 @@ window.LeikuBoardCanvas = (() => {
       const inner = size - pad * 2;
       const cellSz = inner / n;
 
-      // 1. Capa de suelos texturizados + tinte por sala + iluminación
+      // 1. Calculamos la iluminación real a partir de Lámparas (L), Chimeneas (M) y Farolas (_)
+      const litMask = new Uint8Array(n * n);
+      let hasLightSource = false;
+      for (let r = 0; r < n; r++) {
+        for (let col = 0; col < n; col++) {
+          const idx = r * n + col;
+          if (!LIGHT_OBJS.has(c.objs[idx])) continue;
+          hasLightSource = true;
+          const rm = c.rooms[idx];
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              const nr = r + dr;
+              const nc = col + dc;
+              if (nr >= 0 && nr < n && nc >= 0 && nc < n) {
+                const nIdx = nr * n + nc;
+                if (c.rooms[nIdx] === rm) litMask[nIdx] = 1;
+              }
+            }
+          }
+        }
+      }
+
+      // 1b. Capa de suelos texturizados + tinte por sala + iluminación real
       const labeledRooms = new Set();
       for (let r = 0; r < n; r++) {
         for (let col = 0; col < n; col++) {
@@ -238,9 +268,10 @@ window.LeikuBoardCanvas = (() => {
           const y = pad + r * cellSz;
           const roomIdx = Number(c.rooms[idx]);
           const gRoomId = c.roomIds[roomIdx] || 0;
+          const tileVar = c.lit && c.lit[idx] === "1" ? 1 : 0;
           const floorSrc =
             themeIdx >= 5
-              ? `./assets/img/themes/tf${themeIdx - 5}_${roomIdx % 7}_0.webp`
+              ? `./assets/img/themes/tf${themeIdx - 5}_${roomIdx % 7}_${tileVar}.webp`
               : `./assets/img/floors/f_${(gRoomId + c.chapter) % 10}.webp`;
           const fImg = getImg(floorSrc);
 
@@ -255,19 +286,21 @@ window.LeikuBoardCanvas = (() => {
           ctx.fillStyle = ROOM_TINTS[roomIdx % ROOM_TINTS.length];
           ctx.fillRect(x, y, cellSz + 0.5, cellSz + 0.5);
 
-          // Iluminación real: oscuridad vs luz cálida
-          if (c.lit[idx] === "1") {
-            const grad = ctx.createRadialGradient(
-              x + cellSz * 0.5, y + cellSz * 0.5, cellSz * 0.08,
-              x + cellSz * 0.5, y + cellSz * 0.5, cellSz * 0.72
-            );
-            grad.addColorStop(0, "rgba(255, 240, 185, 0.24)");
-            grad.addColorStop(1, "rgba(255, 220, 140, 0.04)");
-            ctx.fillStyle = grad;
-            ctx.fillRect(x, y, cellSz, cellSz);
-          } else {
-            ctx.fillStyle = "rgba(5, 8, 22, 0.48)";
-            ctx.fillRect(x, y, cellSz + 0.5, cellSz + 0.5);
+          // Iluminación real: luz cálida alrededor de lámparas/farolas/chimeneas vs oscuridad
+          if (hasLightSource) {
+            if (litMask[idx]) {
+              const grad = ctx.createRadialGradient(
+                x + cellSz * 0.5, y + cellSz * 0.5, cellSz * 0.08,
+                x + cellSz * 0.5, y + cellSz * 0.5, cellSz * 0.78
+              );
+              grad.addColorStop(0, "rgba(255, 236, 150, 0.34)");
+              grad.addColorStop(1, "rgba(255, 215, 110, 0.14)");
+              ctx.fillStyle = grad;
+              ctx.fillRect(x, y, cellSz + 0.5, cellSz + 0.5);
+            } else {
+              ctx.fillStyle = "rgba(4, 7, 20, 0.54)";
+              ctx.fillRect(x, y, cellSz + 0.5, cellSz + 0.5);
+            }
           }
 
           // Rejilla interna sutil
@@ -336,7 +369,7 @@ window.LeikuBoardCanvas = (() => {
         }
       }
 
-      // Puertas (bits 1=derecha, 2=abajo) y cordones de terciopelo (bits 4=abajo, 8=derecha)
+      // Puertas (bits 1=derecha, 2=abajo) y cordones de terciopelo (bits 4=derecha, 8=abajo)
       if (c.win && c.win.length === n * n) {
         const drawDoor = (x1, y1, x2, y2) => {
           // Abertura de puerta + marco cálido ámbar
@@ -368,8 +401,8 @@ window.LeikuBoardCanvas = (() => {
             const y = pad + r * cellSz;
             if ((mask & 1) && col + 1 < n) drawDoor(x + cellSz, y + m0, x + cellSz, y + m1);
             if ((mask & 2) && r + 1 < n) drawDoor(x + m0, y + cellSz, x + m1, y + cellSz);
-            if ((mask & 4) && r + 1 < n) drawRope(x + m0, y + cellSz, x + m1, y + cellSz);
-            if ((mask & 8) && col + 1 < n) drawRope(x + cellSz, y + m0, x + cellSz, y + m1);
+            if ((mask & 4) && col + 1 < n) drawRope(x + cellSz, y + m0, x + cellSz, y + m1);
+            if ((mask & 8) && r + 1 < n) drawRope(x + m0, y + cellSz, x + m1, y + cellSz);
           }
         }
       }
@@ -426,16 +459,19 @@ window.LeikuBoardCanvas = (() => {
           const roomIdx = Number(c.rooms[idx]);
           if (labeledRooms.has(roomIdx)) continue;
           labeledRooms.add(roomIdx);
-          const rObj = data.rooms[c.roomIds[roomIdx]];
+          const rId = c.roomIds[roomIdx];
+          const rObj = data.rooms[rId];
           if (!rObj) continue;
-          const label = rObj.names[lang] || rObj.names.en;
+          const isOutdoor = OUTDOOR_ROOM_IDS.has(rId);
+          const baseLabel = rObj.names[lang] || rObj.names.en;
+          const label = isOutdoor ? `${baseLabel} · EXT` : baseLabel;
           const x = pad + col * cellSz + 3;
           const y = pad + r * cellSz + 3;
-          const maxW = cellSz * 1.4;
+          const maxW = cellSz * 1.65;
           const tw = Math.min(maxW, ctx.measureText(label).width + 8);
-          ctx.fillStyle = "rgba(8, 12, 26, 0.76)";
+          ctx.fillStyle = isOutdoor ? "rgba(10, 46, 36, 0.86)" : "rgba(8, 12, 26, 0.78)";
           ctx.fillRect(x, y, tw, fontSize + 5);
-          ctx.fillStyle = "#e6f2ff";
+          ctx.fillStyle = isOutdoor ? "#80ffd4" : "#e6f2ff";
           ctx.fillText(label, x + 4, y + fontSize + 1, tw - 6);
         }
       }
