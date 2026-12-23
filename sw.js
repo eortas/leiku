@@ -1,4 +1,4 @@
-const CACHE_NAME = "leiku-pwa-v1";
+const CACHE_NAME = "leiku-pwa-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",

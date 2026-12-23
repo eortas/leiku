@@ -266,6 +266,50 @@ button {
   font-weight: 700;
 }
 
+.btn-icon.small-icon {
+  width: 32px;
+  height: 32px;
+  font-size: 0.98rem;
+  color: var(--cyan);
+}
+
+.howto-card {
+  width: min(460px, 100%);
+  max-height: 84vh;
+}
+
+.howto-body {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 4px;
+}
+
+.howto-step {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.howto-step h3 {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  color: var(--cyan);
+}
+
+.howto-step p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.howto-step strong {
+  color: var(--gold);
+}
+
 .badge {
   padding: 4px 10px;
   border-radius: 999px;

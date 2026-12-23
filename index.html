@@ -46,7 +46,10 @@
             <button id="btn-daily" class="btn-secondary"></button>
             <button id="btn-endless" class="btn-secondary"></button>
           </div>
-          <button id="btn-settings" class="btn-ghost"></button>
+          <div class="menu-row">
+            <button id="btn-howto" class="btn-ghost"></button>
+            <button id="btn-settings" class="btn-ghost"></button>
+          </div>
         </nav>
         <footer class="menu-footer">
           <span id="menu-stats"></span>
@@ -75,6 +78,7 @@
         <div class="topbar-right">
           <span id="game-lives" class="lives"></span>
           <span id="game-timer" class="timer">00:00</span>
+          <button id="btn-game-howto" class="btn-icon small-icon" aria-label="Help">?</button>
         </div>
       </header>
 
@@ -151,6 +155,14 @@
           <button id="btn-reset-progress" class="btn-danger"></button>
         </div>
         <button id="btn-close-settings" class="btn-primary"></button>
+      </div>
+    </div>
+
+    <div id="modal-howto" class="modal hidden">
+      <div class="modal-card glass howto-card">
+        <h2 id="howto-title"></h2>
+        <div id="howto-body" class="howto-body"></div>
+        <button id="btn-close-howto" class="btn-primary"></button>
       </div>
     </div>
 

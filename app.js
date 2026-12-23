@@ -9,7 +9,26 @@
       campaign: "Campagne (151 affaires)",
       daily: "Défi du jour",
       endless: "Mode infini",
+      howto: "Comment jouer",
       settings: "Paramètres",
+      howtoSteps: [
+        {
+          title: "1. L'objectif",
+          body: "Chaque *ligne* et chaque *colonne* contient exactement une personne. La *victime* (bordure rouge) était dans la même pièce qu'une seule autre personne : *le coupable*."
+        },
+        {
+          title: "2. Utilise les indices",
+          body: "Combine les pièces, les meubles, la lumière (cases claires ou sombres) et les positions. Touche un indice pour le *barrer* une fois utilisé."
+        },
+        {
+          title: "3. Commandes tactiles",
+          body: "*Placer* : choisis un suspect puis touche sa case. *X* : marque les cases impossibles. *Note* : ajoute des candidats possibles sur une case."
+        },
+        {
+          title: "4. Niveaux de difficulté",
+          body: "*Recrue* signale immédiatement les erreurs, *Détective* te laisse réfléchir librement et *Inspecteur* ajoute 3 vies sans aide."
+        }
+      ],
       solvedCount: (a, b) => `${a}/${b} résolues`,
       chaptersTitle: "Choisir une affaire",
       chapters: [
@@ -55,7 +74,26 @@
       campaign: "Campaña (151 casos)",
       daily: "Desafío diario",
       endless: "Modo infinito",
+      howto: "Cómo jugar",
       settings: "Ajustes",
+      howtoSteps: [
+        {
+          title: "1. El objetivo",
+          body: "En cada *fila* y en cada *columna* hay exactamente una persona. La *víctima* (borde rojo) estaba a solas en una sala con una única persona: *el culpable*."
+        },
+        {
+          title: "2. Combina las pistas",
+          body: "Usa las salas, los muebles, la iluminación (casillas claras u oscuras) y las posiciones relativas. Toca cualquier pista para *tacharla* cuando ya la hayas deducido."
+        },
+        {
+          title: "3. Controles táctiles",
+          body: "*Colocar*: elige un sospechoso y toca su casilla. *X*: marca casillas descartadas. *Nota*: apunta varios candidatos posibles en una misma casilla."
+        },
+        {
+          title: "4. Dificultades",
+          body: "*Recluta* avisa los errores al instante, *Detective* te deja colocar libremente hasta comprobar e *Inspector* da 3 vidas y sin pistas extra."
+        }
+      ],
       solvedCount: (a, b) => `${a}/${b} resueltos`,
       chaptersTitle: "Elegir caso",
       chapters: [
@@ -101,7 +139,26 @@
       campaign: "Campaign (151 cases)",
       daily: "Daily Challenge",
       endless: "Endless Mode",
+      howto: "How to play",
       settings: "Settings",
+      howtoSteps: [
+        {
+          title: "1. The Goal",
+          body: "Every *row* and every *column* holds exactly one person. The *victim* (red border) was alone in a room with one other person: *the killer*."
+        },
+        {
+          title: "2. Combine the Clues",
+          body: "Use rooms, furniture, lighting (lit vs dark tiles), and relative positions. Tap any clue to *cross it out* once solved."
+        },
+        {
+          title: "3. Touch Controls",
+          body: "*Place*: pick a suspect and tap a tile. *X*: mark eliminated squares. *Note*: jot down candidate suspects inside a tile."
+        },
+        {
+          title: "4. Difficulty Modes",
+          body: "*Rookie* flags mistakes right away, *Detective* lets you check freely, and *Inspector* gives 3 lives with no hints."
+        }
+      ],
       solvedCount: (a, b) => `${a}/${b} solved`,
       chaptersTitle: "Pick a Case",
       chapters: [
@@ -147,7 +204,26 @@
       campaign: "Kanpaina (151 kasu)",
       daily: "Eguneko erronka",
       endless: "Modu infinitua",
+      howto: "Nola jokatu",
       settings: "Ezarpenak",
+      howtoSteps: [
+        {
+          title: "1. Helburua",
+          body: "*Errenkada* eta *zutabe* bakoitzean pertsona bakarra dago. *Biktima* (ertz gorria) beste pertsona bakarrarekin zegoen gela berean: *erruduna*."
+        },
+        {
+          title: "2. Konbinatu aztarnak",
+          body: "Erabili gelak, altzariak, argiztapena (lauki argiak edo ilunak) eta posizioak. Ukitu edozein aztarna *marratzeko* behin erabilita."
+        },
+        {
+          title: "3. Ukipen-kontrolak",
+          body: "*Kokatu*: aukeratu susmagarria eta ukitu laukia. *X*: baztertutako laukiak markatu. *Oharra*: hautagai posibleak idatzi lauki batean."
+        },
+        {
+          title: "4. Zailtasun mailak",
+          body: "*Errekluta* moduak berehala abisatzen du akatsez, *Detektibea* librea da egiaztatu arte, eta *Inspektorea* 3 bizitzarekin eta laguntzarik gabe da."
+        }
+      ],
       solvedCount: (a, b) => `${a}/${b} ebatzita`,
       chaptersTitle: "Aukeratu kasua",
       chapters: [
@@ -295,7 +371,18 @@
     $("btn-campaign").textContent = L.campaign;
     $("btn-daily").textContent = L.daily;
     $("btn-endless").textContent = L.endless;
+    $("btn-howto").textContent = L.howto;
     $("btn-settings").textContent = L.settings;
+    $("howto-title").textContent = L.howto;
+    $("btn-close-howto").textContent = L.close;
+    const howtoBody = $("howto-body");
+    howtoBody.innerHTML = "";
+    L.howtoSteps.forEach((step) => {
+      const box = document.createElement("div");
+      box.className = "howto-step";
+      box.innerHTML = `<h3>${step.title}</h3><p>${formatClueHtml(step.body)}</p>`;
+      howtoBody.appendChild(box);
+    });
     const solvedN = Object.keys(save.solved).length;
     $("menu-stats").textContent = DATA ? L.solvedCount(solvedN, DATA.cases.length) : "";
     $("chapters-title").textContent = L.chaptersTitle;
@@ -703,6 +790,15 @@
       const rnd = Math.floor(Math.random() * DATA.cases.length);
       startCase(rnd, "endless");
     };
+    $("btn-howto").onclick = () => {
+      applyTranslations();
+      $("modal-howto").classList.remove("hidden");
+    };
+    $("btn-game-howto").onclick = () => {
+      applyTranslations();
+      $("modal-howto").classList.remove("hidden");
+    };
+    $("btn-close-howto").onclick = () => $("modal-howto").classList.add("hidden");
     $("btn-settings").onclick = () => {
       applyTranslations();
       $("modal-settings").classList.remove("hidden");
