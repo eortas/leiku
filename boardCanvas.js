@@ -315,7 +315,7 @@ window.LeikuBoardCanvas = (() => {
         }
       }
 
-      // 3. Capa de paredes arquitectónicas, ventanas (win=='1') y puertas (win=='2')
+      // 3. Capa de paredes arquitectónicas, puertas, cordones de terciopelo y ventanas exteriores
       ctx.save();
       ctx.lineCap = "round";
       for (let r = 0; r < n; r++) {
@@ -333,22 +333,88 @@ window.LeikuBoardCanvas = (() => {
           if (col > 0 && c.rooms[idx - 1] !== rm) {
             ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + cellSz); ctx.stroke();
           }
+        }
+      }
 
-          // Indicador de ventana (cian) o puerta (ámbar)
-          const wFlag = c.win ? c.win[idx] : "0";
-          if (wFlag === "1" || wFlag === "2") {
-            ctx.fillStyle = wFlag === "1" ? "#48e5ff" : "#ffd166";
-            const dotR = Math.max(2.5, cellSz * 0.06);
-            ctx.beginPath();
-            ctx.arc(x + cellSz - dotR - 4, y + dotR + 4, dotR, 0, Math.PI * 2);
-            ctx.fill();
+      // Puertas (bits 1=derecha, 2=abajo) y cordones de terciopelo (bits 4=abajo, 8=derecha)
+      if (c.win && c.win.length === n * n) {
+        const drawDoor = (x1, y1, x2, y2) => {
+          // Abertura de puerta + marco cálido ámbar
+          ctx.strokeStyle = "#0b1224";
+          ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.strokeStyle = "#ffb703";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.fillStyle = "#ffe08a";
+          ctx.beginPath(); ctx.arc(x1, y1, 2.5, 0, Math.PI * 2); ctx.arc(x2, y2, 2.5, 0, Math.PI * 2); ctx.fill();
+        };
+        const drawRope = (x1, y1, x2, y2) => {
+          // Cordón de terciopelo carmesí con postes dorados
+          ctx.strokeStyle = "#ff3b5c";
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.fillStyle = "#ffd166";
+          ctx.beginPath(); ctx.arc(x1, y1, 3.2, 0, Math.PI * 2); ctx.arc(x2, y2, 3.2, 0, Math.PI * 2); ctx.fill();
+        };
+        const m0 = cellSz * 0.22;
+        const m1 = cellSz * 0.78;
+        for (let r = 0; r < n; r++) {
+          for (let col = 0; col < n; col++) {
+            const idx = r * n + col;
+            const mask = parseInt(c.win[idx] || "0", 16);
+            if (!mask) continue;
+            const x = pad + col * cellSz;
+            const y = pad + r * cellSz;
+            if ((mask & 1) && col + 1 < n) drawDoor(x + cellSz, y + m0, x + cellSz, y + m1);
+            if ((mask & 2) && r + 1 < n) drawDoor(x + m0, y + cellSz, x + m1, y + cellSz);
+            if ((mask & 4) && r + 1 < n) drawRope(x + m0, y + cellSz, x + m1, y + cellSz);
+            if ((mask & 8) && col + 1 < n) drawRope(x + cellSz, y + m0, x + cellSz, y + m1);
           }
         }
       }
-      // Borde exterior neón del tablero
-      ctx.strokeStyle = "#48e5ff";
+
+      // Borde exterior del tablero
+      ctx.strokeStyle = "rgba(180, 220, 255, 0.75)";
       ctx.lineWidth = 2.5;
       ctx.strokeRect(pad, pad, inner, inner);
+
+      // Ventanas exteriores (c.windows: [row, col, side], donde 0=arriba, 1=abajo, 2=izquierda, 3=derecha)
+      if (Array.isArray(c.windows)) {
+        const wPad = cellSz * 0.14;
+        const wLen = cellSz * 0.72;
+        for (const [wr, wc, side] of c.windows) {
+          const x = pad + wc * cellSz;
+          const y = pad + wr * cellSz;
+          let x1, y1, x2, y2, gx, gy, gw, gh;
+          if (side === 0) {
+            x1 = x + wPad; y1 = y; x2 = x + wPad + wLen; y2 = y;
+            gx = x + wPad; gy = y; gw = wLen; gh = cellSz * 0.22;
+          } else if (side === 1) {
+            x1 = x + wPad; y1 = y + cellSz; x2 = x + wPad + wLen; y2 = y + cellSz;
+            gx = x + wPad; gy = y + cellSz * 0.78; gw = wLen; gh = cellSz * 0.22;
+          } else if (side === 2) {
+            x1 = x; y1 = y + wPad; x2 = x; y2 = y + wPad + wLen;
+            gx = x; gy = y + wPad; gw = cellSz * 0.22; gh = wLen;
+          } else {
+            x1 = x + cellSz; y1 = y + wPad; x2 = x + cellSz; y2 = y + wPad + wLen;
+            gx = x + cellSz * 0.78; gy = y + wPad; gw = cellSz * 0.22; gh = wLen;
+          }
+          // Halo suave de luz entrando por la ventana
+          ctx.fillStyle = "rgba(110, 240, 255, 0.22)";
+          ctx.fillRect(gx, gy, gw, gh);
+          // Marco exterior oscuro + cristal azul celeste brillante + reflejo interior
+          ctx.strokeStyle = "#081226";
+          ctx.lineWidth = 8;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.strokeStyle = "#5ceeff";
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.strokeStyle = "#e6ffff";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        }
+      }
       ctx.restore();
 
       // 4. Etiquetas de sala legibles con píldora oscura
